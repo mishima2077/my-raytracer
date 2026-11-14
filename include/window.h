@@ -2,6 +2,7 @@
 
 #include "glad/glad.h"
 #include <SDL3/SDL.h>
+#include <vector>
 
 class window {
 public:
@@ -12,9 +13,22 @@ public:
 
     void swap_buffers();
 
+    void draw_buffer(std::vector<uint8_t>& buf);
+
     ~window();
 
     SDL_Window* sdl_window;
     SDL_GLContext gl_context;
     bool should_close = false;
+private:
+    GLuint texture_id;
+    GLuint prog;
+    GLuint vao, vbo;
+
+    int win_width, win_height;
+
+    GLenum gl_initialize();
+
+    GLuint compile_shader(GLenum shader_type, const char* source);
+    GLuint link_program(GLuint vShader, GLuint fShader);
 };
