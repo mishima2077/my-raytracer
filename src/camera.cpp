@@ -5,6 +5,7 @@
 #include "material.h"
 #include <cmath>
 #include <iostream>
+#include <SDL3/SDL.h>
 
 void camera::render(std::ostream& output_file, const hittable& world) {
     initialize();
@@ -18,12 +19,10 @@ void camera::render(std::ostream& output_file, const hittable& world) {
     std::vector<uint8_t> buffer(image_width * image_height * 4, 0);
 
     for (int j = 0; j < image_height; ++j) {
-        sdl_win.poll_events();
+        std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
         if (sdl_win.should_close) break;
 
         for (int i = 0; i < image_width; ++i) {
-            std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
-
             size_t index = (j * image_width + i) * 4;
             color pixel_color(0, 0, 0);
 
@@ -35,6 +34,7 @@ void camera::render(std::ostream& output_file, const hittable& world) {
             write_color(buffer, index, pixel_color);
         }
 
+        sdl_win.poll_events();
         sdl_win.draw_buffer(buffer);
         sdl_win.swap_buffers();
     }
@@ -42,9 +42,11 @@ void camera::render(std::ostream& output_file, const hittable& world) {
     write_buffer_to_file(output_file, buffer, image_width, image_height);
     std::clog << "\rDone.                 \n";
 
+    // Enable vsync for idle loop
+    SDL_GL_SetSwapInterval(1);
+
     while (!sdl_win.should_close) {
         sdl_win.poll_events();
-        sdl_win.draw_buffer(buffer);
         sdl_win.swap_buffers();
     }
 }

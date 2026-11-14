@@ -34,7 +34,7 @@ void write_color(std::vector<uint8_t>& buf, size_t index, const color& pixel_col
     buf[index]     = int(256 * intensity.clamp(r));
     buf[index + 1] = int(256 * intensity.clamp(g));
     buf[index + 2] = int(256 * intensity.clamp(b));
-    buf[index + 3] = 0;
+    buf[index + 3] = 255;
 }
 
 void write_buffer_to_file(std::ostream& out, const std::vector<uint8_t>& buf, int width, int height) {

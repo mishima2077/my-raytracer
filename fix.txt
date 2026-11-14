@@ -1,4 +1,6 @@
-1) Write a proper makefile or a CMakeList. Stuff should be built into build/ folder (~)
-2) Images shall render in real time, create a window with glfw or something else. 
-3) Switch to compute shaders for faster execution.
-4) Classes sometimes make no sense, for example we have reflet function under vec3 for some reason. Stuff like that. 
+1) Switch to compute shaders for faster execution.
+2) Classes sometimes make no sense, for example we have reflet function under vec3 for some reason. Stuff like that. 
+3) Fix performance issues currently:
+    - Dont update window stuff in every scanline, update every 16ms(Use SDL_GetTicks())
+    - Dont send the entire buffer every draw, just send the new scanline.
+    - Interrupted renders shall not be saved.

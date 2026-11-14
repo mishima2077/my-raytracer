@@ -3,6 +3,7 @@
 #include "vec3.h"
 #include <iostream>
 #include <vector>
+#include <cstdlib>
 
 using color = vec3;
 

@@ -26,7 +26,10 @@ bool window::initialize(const char* name, int width, int height) {
     );
 
     gl_context = SDL_GL_CreateContext(sdl_window);
-    
+
+    // Disable VSYNC
+    SDL_GL_SetSwapInterval(0);
+
     // Set GLAD
     if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
         std::cerr << "Failed to initialize GLAD" << std::endl;
