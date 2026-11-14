@@ -3,6 +3,7 @@
 #include "color.h"
 #include "vec3.h"
 #include "ray.h"
+#include "window.h"
 
 #include <iostream>
 
@@ -26,6 +27,7 @@ class camera {
     void render(std::ostream& output_file, const hittable& world);
 
   private:
+    window sdl_win;             // SDL Window to draw the render
     int image_height;           // Rendered image height
     point3 center;              // Position of the camera
     point3 pixel00_loc;         // Location of pixel 0,0     

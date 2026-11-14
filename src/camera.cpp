@@ -9,24 +9,44 @@
 void camera::render(std::ostream& output_file, const hittable& world) {
     initialize();
 
-    output_file << "P3\n" << image_width << ' ' << image_height << "\n255\n";
-
-    for (int j = 0; j < image_height; ++j) {
-        std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
-        for (int i = 0; i < image_width; ++i) {
-            color pixel_color(0, 0, 0);
-            for (int s = 0; s < samples_per_pixel; ++s) {
-                ray r = get_ray(i, j);
-
-                // ??
-                pixel_color += ray_color(r, max_depth, world);
-            }
-
-            write_color(output_file, pixel_samples_scale * pixel_color);
-        }
+    if (!sdl_win.initialize("my_raytracer", image_width, image_height)) {
+        std::cerr << "SDL window initialization failed, terminating the render" << std::endl;
+        return;
     }
 
+    // Data buffer, RGBA
+    std::vector<uint8_t> buffer(image_width * image_height * 4, 0);
+
+    for (int j = 0; j < image_height; ++j) {
+        sdl_win.poll_events();
+        if (sdl_win.should_close) break;
+
+        for (int i = 0; i < image_width; ++i) {
+            std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
+
+            size_t index = (j * image_width + i) * 4;
+            color pixel_color(0, 0, 0);
+
+            for (int s = 0; s < samples_per_pixel; ++s) {
+                ray r = get_ray(i, j);
+                pixel_color += ray_color(r, max_depth, world);
+            }
+            pixel_color *= pixel_samples_scale;
+            write_color(buffer, index, pixel_color);
+        }
+
+        sdl_win.draw_buffer(buffer);
+        sdl_win.swap_buffers();
+    }
+
+    write_buffer_to_file(output_file, buffer, image_width, image_height);
     std::clog << "\rDone.                 \n";
+
+    while (!sdl_win.should_close) {
+        sdl_win.poll_events();
+        sdl_win.draw_buffer(buffer);
+        sdl_win.swap_buffers();
+    }
 }
 
 
