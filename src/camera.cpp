@@ -20,6 +20,10 @@ void camera::render(std::ostream& output_file, const hittable& world) {
 
     bool terminated = false;
 
+    uint64_t current, prev;
+
+    current = prev = SDL_GetTicks();
+
     for (int j = 0; j < image_height; ++j) {
         std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
         if (sdl_win.should_close) {
@@ -37,12 +41,21 @@ void camera::render(std::ostream& output_file, const hittable& world) {
             }
             pixel_color *= pixel_samples_scale;
             write_color(buffer, index, pixel_color);
-        }
 
-        sdl_win.poll_events();
-        sdl_win.draw_row(j, buffer);
-        sdl_win.swap_buffers();
+        }
+        sdl_win.update_row(j, buffer);
+        current = SDL_GetTicks();
+
+        if (current - prev > 16) {
+            prev = current;
+            sdl_win.poll_events();
+            sdl_win.draw();
+            sdl_win.swap_buffers();
+        }
     }
+
+    sdl_win.draw();
+    sdl_win.swap_buffers();
     
     if (!terminated) {
         write_buffer_to_file(output_file, buffer, image_width, image_height);
@@ -57,7 +70,7 @@ void camera::render(std::ostream& output_file, const hittable& world) {
 
     while (!sdl_win.should_close) {
         sdl_win.poll_events();
-        sdl_win.swap_buffers();
+        SDL_Delay(16);
     }
 }
 

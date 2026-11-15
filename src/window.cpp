@@ -189,30 +189,26 @@ void window::swap_buffers() {
     SDL_GL_SwapWindow(sdl_window);
 }
 
-void window::draw_buffer(std::vector<uint8_t> &buf) {
+void window::draw() {
     glClear(GL_COLOR_BUFFER_BIT);
-
-    // Send updated buffer
     glBindTexture(GL_TEXTURE_2D, texture_id);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, win_width, win_height, 
-            GL_RGBA, GL_UNSIGNED_BYTE, buf.data());
-
     glUseProgram(prog);
     glBindVertexArray(vao);
     glDrawArrays(GL_TRIANGLES, 0, 6);
 }
 
-void window::draw_row(int row, std::vector<uint8_t> &buf) {
-    glClear(GL_COLOR_BUFFER_BIT);
+void window::update_buffer(std::vector<uint8_t> &buf) {
+    // Send updated buffer
+    glBindTexture(GL_TEXTURE_2D, texture_id);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, win_width, win_height, 
+            GL_RGBA, GL_UNSIGNED_BYTE, buf.data());
+}
 
+void window::update_row(int row, std::vector<uint8_t> &buf) {
     // Send updated row
     glBindTexture(GL_TEXTURE_2D, texture_id);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, row, win_width, 1, GL_RGBA, 
             GL_UNSIGNED_BYTE, buf.data() + (row * win_width * 4));
-
-    glUseProgram(prog);
-    glBindVertexArray(vao);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
 }
 
 window::~window() {

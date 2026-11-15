@@ -13,8 +13,10 @@ public:
 
     void swap_buffers();
 
-    void draw_buffer(std::vector<uint8_t>& buf);
-    void draw_row(int row, std::vector<uint8_t>& buf);
+    void draw();
+
+    void update_buffer(std::vector<uint8_t>& buf);
+    void update_row(int row, std::vector<uint8_t>& buf);
     
     ~window();
 
