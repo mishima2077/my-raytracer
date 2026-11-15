@@ -2,5 +2,3 @@
 2) Classes sometimes make no sense, for example we have reflet function under vec3 for some reason. Stuff like that. 
 3) Fix performance issues currently:
     - Dont update window stuff in every scanline, update every 16ms(Use SDL_GetTicks())
-    - Dont send the entire buffer every draw, just send the new scanline.
-    - Interrupted renders shall not be saved.

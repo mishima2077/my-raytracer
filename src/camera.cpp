@@ -18,9 +18,14 @@ void camera::render(std::ostream& output_file, const hittable& world) {
     // Data buffer, RGBA
     std::vector<uint8_t> buffer(image_width * image_height * 4, 0);
 
+    bool terminated = false;
+
     for (int j = 0; j < image_height; ++j) {
         std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
-        if (sdl_win.should_close) break;
+        if (sdl_win.should_close) {
+            terminated = true;
+            break;
+        } 
 
         for (int i = 0; i < image_width; ++i) {
             size_t index = (j * image_width + i) * 4;
@@ -35,12 +40,17 @@ void camera::render(std::ostream& output_file, const hittable& world) {
         }
 
         sdl_win.poll_events();
-        sdl_win.draw_buffer(buffer);
+        sdl_win.draw_row(j, buffer);
         sdl_win.swap_buffers();
     }
-
-    write_buffer_to_file(output_file, buffer, image_width, image_height);
-    std::clog << "\rDone.                 \n";
+    
+    if (!terminated) {
+        write_buffer_to_file(output_file, buffer, image_width, image_height);
+        std::clog << "\rDone.                 \n";
+    } else {
+        std::cout << "\r\nRender terminated.    \n";
+        return;
+    }
 
     // Enable vsync for idle loop
     SDL_GL_SetSwapInterval(1);

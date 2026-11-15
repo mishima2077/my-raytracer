@@ -127,9 +127,10 @@ GLenum window::gl_initialize() {
     // By default, uniform sampler2D reads from texture unit 1
     // if there is only one texture no need to set the uniform up.
 
-    // Allocate texture
+    // Allocate texture, all zeros
+    std::vector<uint8_t> buf(win_width * win_height * 4, 0);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, win_width, win_height, 0, 
-            GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+            GL_RGBA, GL_UNSIGNED_BYTE, buf.data());
 
     return glGetError();
 }
@@ -195,6 +196,19 @@ void window::draw_buffer(std::vector<uint8_t> &buf) {
     glBindTexture(GL_TEXTURE_2D, texture_id);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, win_width, win_height, 
             GL_RGBA, GL_UNSIGNED_BYTE, buf.data());
+
+    glUseProgram(prog);
+    glBindVertexArray(vao);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+}
+
+void window::draw_row(int row, std::vector<uint8_t> &buf) {
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    // Send updated row
+    glBindTexture(GL_TEXTURE_2D, texture_id);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, row, win_width, 1, GL_RGBA, 
+            GL_UNSIGNED_BYTE, buf.data() + (row * win_width * 4));
 
     glUseProgram(prog);
     glBindVertexArray(vao);
