@@ -13,7 +13,7 @@ class camera {
   public:
     double aspect_ratio      = 1.0;  // Ratio of width over height
     int    image_width       = 100;  // Rendered image width
-    int    samples_per_pixel = 10;   // Number of random samples taken for each pixel
+    int    samples_per_pixel = 10;   // Number of random samples taken for each pixelcam
     int    max_depth         = 10;   // Maximum number of ray bounces in the scene
 
     double vfov     = 90;                // Vertical view angle (field of view)
@@ -24,7 +24,7 @@ class camera {
     double defocus_angle = 0;   // Variation angle of rays through each pixel
     double focus_dist = 10;     // Distance from camera lookfrom point to plane of perfect focus
 
-    void render(std::ostream& output_file, const hittable& world);
+    bool render(std::ostream& output_file, const hittable& world);
 
   private:
     window sdl_win;             // SDL Window to draw the render

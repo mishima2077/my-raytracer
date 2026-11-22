@@ -7,12 +7,12 @@
 #include <iostream>
 #include <SDL3/SDL.h>
 
-void camera::render(std::ostream& output_file, const hittable& world) {
+bool camera::render(std::ostream& output_file, const hittable& world) {
     initialize();
 
     if (!sdl_win.initialize("my_raytracer", image_width, image_height)) {
         std::cerr << "SDL window initialization failed, terminating the render" << std::endl;
-        return;
+        return false;
     }
 
     // Data buffer, RGBA
@@ -41,11 +41,12 @@ void camera::render(std::ostream& output_file, const hittable& world) {
             }
             pixel_color *= pixel_samples_scale;
             write_color(buffer, index, pixel_color);
-
         }
+
         sdl_win.update_row(j, buffer);
         current = SDL_GetTicks();
 
+        // 16ms, approx 60fps
         if (current - prev > 16) {
             prev = current;
             sdl_win.poll_events();
@@ -62,7 +63,7 @@ void camera::render(std::ostream& output_file, const hittable& world) {
         std::clog << "\rDone.                 \n";
     } else {
         std::cout << "\r\nRender terminated.    \n";
-        return;
+        return false;
     }
 
     // Enable vsync for idle loop
@@ -72,6 +73,8 @@ void camera::render(std::ostream& output_file, const hittable& world) {
         sdl_win.poll_events();
         SDL_Delay(16);
     }
+
+    return true;
 }
 
 
@@ -125,8 +128,9 @@ ray camera::get_ray(int i, int j) const {
     // Ray from center to random sample
     auto ray_origin = (defocus_angle <= 0) ? center : defocus_disk_sample();
     auto ray_direction = pixel_sample - ray_origin;
+    auto ray_time = random_double();
 
-    return ray(ray_origin, ray_direction);
+    return ray(ray_origin, ray_direction, ray_time);
 }
 
 vec3 camera::sample_square() const {

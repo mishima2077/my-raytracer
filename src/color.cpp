@@ -8,17 +8,6 @@ static inline double linear_to_gamma(double linear) {
     return 0;
 }
 
-int color_to_byte(float color_channel) {
-    auto r = color_channel;
-
-    // Apply a linear to gamma transform for gamma 2
-    r = linear_to_gamma(r);
-
-    // Translate the [0,1] component values to the byte range [0,255].
-    static const interval intensity(0.000, 0.999);
-    return int(256 * intensity.clamp(r));
-}
-
 void write_color(std::vector<uint8_t>& buf, size_t index, const color& pixel_color) {
     auto r = pixel_color.x();
     auto g = pixel_color.y();

@@ -3,11 +3,9 @@
 #include "vec3.h"
 #include <cmath>
 
-sphere::sphere(const point3& center, double radius, std::shared_ptr<material> mat): 
-        center(center), radius(std::fmax(0, radius)), mat(mat) {}
-
 bool sphere::hit(const ray& r, interval ray_t, hit_record& rec) const {
-    auto center_vector = (center - r.origin());
+    auto current_center = center.at(r.time());
+    auto center_vector = (current_center - r.origin());
     auto a = r.direction().length_squared();
     // Simplified for b = -2h
     auto h = dot(r.direction(), center_vector);
@@ -30,7 +28,7 @@ bool sphere::hit(const ray& r, interval ray_t, hit_record& rec) const {
 
     rec.t = root;
     rec.p = r.at(root);
-    auto outward_normal = (rec.p - center) / radius;
+    auto outward_normal = (rec.p - current_center) / radius;
     rec.set_face_normal(r, outward_normal);
     rec.mat = mat;
 
