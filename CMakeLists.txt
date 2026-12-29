@@ -19,6 +19,7 @@ add_executable(raytracer
     src/material.cpp
     src/hittable_list.cpp
     src/window.cpp
+    src/aabb.cpp
 )
 
 target_include_directories(raytracer PRIVATE include)
