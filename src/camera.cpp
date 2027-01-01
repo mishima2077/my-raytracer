@@ -3,7 +3,9 @@
 #include "ray.h"
 #include "hittable.h"
 #include "material.h"
+#include <chrono>
 #include <cmath>
+#include <iomanip>
 #include <iostream>
 #include <SDL3/SDL.h>
 
@@ -23,6 +25,8 @@ bool camera::render(std::ostream& output_file, const hittable& world) {
     uint64_t current, prev;
 
     current = prev = SDL_GetTicks();
+
+    auto render_start = std::chrono::steady_clock::now();
 
     for (int j = 0; j < image_height; ++j) {
         std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
@@ -58,9 +62,12 @@ bool camera::render(std::ostream& output_file, const hittable& world) {
     sdl_win.draw();
     sdl_win.swap_buffers();
     
+    auto render_end = std::chrono::steady_clock::now();
+
     if (!terminated) {
+        double elapsed_seconds = std::chrono::duration<double>(render_end - render_start).count();
         write_buffer_to_file(output_file, buffer, image_width, image_height);
-        std::clog << "\rDone.                 \n";
+        std::clog << "\rDone in " << std::fixed << std::setprecision(3) << elapsed_seconds << "s.           \n";
     } else {
         std::cout << "\r\nRender terminated.    \n";
         return false;

@@ -37,4 +37,13 @@ class aabb {
     }
 
     bool hit(const ray& r, interval ray_t) const;
+
+    int longest_axis() const {
+        if (x.size() > y.size())
+            return x.size() > z.size() ? 0 : 2;
+        else
+            return y.size() > z.size() ? 1 : 2;
+    }
+
+    static const aabb empty, universe;
 };

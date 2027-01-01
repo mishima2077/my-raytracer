@@ -20,6 +20,7 @@ add_executable(raytracer
     src/hittable_list.cpp
     src/window.cpp
     src/aabb.cpp
+    src/bvh.cpp
 )
 
 target_include_directories(raytracer PRIVATE include)
@@ -32,3 +33,9 @@ target_link_libraries(raytracer PRIVATE
     SDL3::SDL3
     glad
 )
+
+include(CheckIPOSupported)
+check_ipo_supported(RESULT ipo_supported)
+if(ipo_supported)
+    set_property(TARGET raytracer PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+endif()

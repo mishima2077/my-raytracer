@@ -2,6 +2,7 @@
 #include "hittable_list.h"
 #include "sphere.h"
 #include "material.h"
+#include "bvh.h"
 
 #include <fstream>
 #include <iostream>
@@ -72,11 +73,15 @@ int main(int argc, char *argv[]) {
     auto material3 = make_shared<metal>(color(0.7, 0.6, 0.5), 0.0);
     world.add(make_shared<sphere>(point3(4, 1, 0), 1.0, material3));
 
+    // Can also be done as:
+    // world = hittable_list(std::make_shared<bvh_node>(world));
+    bvh_node bvh_world(world);
+
     camera cam;
 
     cam.aspect_ratio      = 16.0 / 9.0;
-    cam.image_width       = 800;
-    cam.samples_per_pixel = 300;
+    cam.image_width       = 400;
+    cam.samples_per_pixel = 100;
     cam.max_depth         = 50;
 
     cam.vfov     = 20;
@@ -87,7 +92,7 @@ int main(int argc, char *argv[]) {
     cam.defocus_angle = 0.6;
     cam.focus_dist    = 10.0;
 
-    auto rendered = cam.render(output_file, world);
+    auto rendered = cam.render(output_file, bvh_world);
 
     if (rendered) 
         output_file.close();
