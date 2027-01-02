@@ -3,6 +3,7 @@
 *.ppm
 renders/
 build/
+.vscode/
 test
 
 compile_commands.json
